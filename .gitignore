@@ -9,4 +9,6 @@ xcuserdata/
 *.dSYM.zip
 *.dSYM
 .swiftpm/
-.cursor/
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
