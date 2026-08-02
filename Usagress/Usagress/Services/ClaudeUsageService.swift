@@ -46,16 +46,16 @@ enum ClaudeUsageService {
         case 200:
             break
         case 401, 403:
-            throw UsagressError.invalidCredential
+            throw UsagressError.invalidCredential(provider: "Claude")
         default:
-            throw UsagressError.httpStatus(http.statusCode)
+            throw UsagressError.httpStatus(provider: "Claude", code: http.statusCode)
         }
 
         let decoded: UsageResponse
         do {
             decoded = try JSONDecoder().decode(UsageResponse.self, from: data)
         } catch {
-            throw UsagressError.decodingFailed
+            throw UsagressError.decodingFailed(provider: "Claude")
         }
 
         return ClaudeUsageSnapshot(

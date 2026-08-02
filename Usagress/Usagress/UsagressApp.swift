@@ -8,7 +8,7 @@ struct UsagressApp: App {
         MenuBarExtra {
             MenuPanelView(store: store)
         } label: {
-            MenuBarProgressLabel(window: store.snapshot?.primaryWindow)
+            MenuBarProgressLabel(presentation: store.menuBarPresentation)
         }
         .menuBarExtraStyle(.window)
     }

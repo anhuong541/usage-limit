@@ -5,16 +5,37 @@ import Observation
 @Observable
 final class UsageStore {
     var snapshot: ClaudeUsageSnapshot?
+    var codexSnapshot: CodexUsageSnapshot?
     var lastError: String?
+    var codexLastError: String?
     var isLoading = false
     var preferManualToken: Bool {
         didSet { UserDefaults.standard.set(preferManualToken, forKey: AppConstants.StorageKeys.preferManualToken) }
+    }
+    var preferCodexManualToken: Bool {
+        didSet { UserDefaults.standard.set(preferCodexManualToken, forKey: AppConstants.StorageKeys.preferCodexManualToken) }
+    }
+
+    /// Compact menu-bar: Claude session first, then Codex, then weekly fallbacks.
+    var menuBarPresentation: MenuBarPresentation? {
+        if let window = snapshot?.primaryWindow {
+            return MenuBarPresentation(provider: .claude, window: window)
+        }
+        if let window = codexSnapshot?.primaryWindow {
+            return MenuBarPresentation(provider: .codex, window: window)
+        }
+        return nil
+    }
+
+    var menuBarWindow: UsageWindow? {
+        menuBarPresentation?.window
     }
 
     private var pollTask: Task<Void, Never>?
 
     init() {
         preferManualToken = UserDefaults.standard.bool(forKey: AppConstants.StorageKeys.preferManualToken)
+        preferCodexManualToken = UserDefaults.standard.bool(forKey: AppConstants.StorageKeys.preferCodexManualToken)
         start()
     }
 
@@ -39,21 +60,9 @@ final class UsageStore {
         isLoading = true
         defer { isLoading = false }
 
-        guard let credential = ClaudeCredentialProvider.resolve(preferManual: preferManualToken) else {
-            snapshot = nil
-            lastError = UsagressError.missingCredential.localizedDescription
-            return
-        }
-
-        do {
-            let next = try await ClaudeUsageService.fetchUsage(credential: credential)
-            snapshot = next
-            lastError = nil
-        } catch let error as UsagressError {
-            lastError = error.localizedDescription
-        } catch {
-            lastError = error.localizedDescription
-        }
+        async let claudeResult: Void = refreshClaude()
+        async let codexResult: Void = refreshCodex()
+        _ = await (claudeResult, codexResult)
     }
 
     func saveManualToken(_ token: String) throws {
@@ -64,5 +73,49 @@ final class UsageStore {
     func clearManualToken() {
         ClaudeCredentialProvider.clearManualToken()
         preferManualToken = false
+    }
+
+    func saveCodexManualToken(_ token: String, accountId: String?) throws {
+        try CodexCredentialProvider.saveManualToken(token, accountId: accountId)
+        preferCodexManualToken = true
+    }
+
+    func clearCodexManualToken() {
+        CodexCredentialProvider.clearManualToken()
+        preferCodexManualToken = false
+    }
+
+    private func refreshClaude() async {
+        guard let credential = ClaudeCredentialProvider.resolve(preferManual: preferManualToken) else {
+            snapshot = nil
+            lastError = UsagressError.missingCredential(provider: "Claude").localizedDescription
+            return
+        }
+
+        do {
+            snapshot = try await ClaudeUsageService.fetchUsage(credential: credential)
+            lastError = nil
+        } catch let error as UsagressError {
+            lastError = error.localizedDescription
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    private func refreshCodex() async {
+        guard let credential = CodexCredentialProvider.resolve(preferManual: preferCodexManualToken) else {
+            codexSnapshot = nil
+            codexLastError = UsagressError.missingCredential(provider: "Codex").localizedDescription
+            return
+        }
+
+        do {
+            codexSnapshot = try await CodexUsageService.fetchUsage(credential: credential)
+            codexLastError = nil
+        } catch let error as UsagressError {
+            codexLastError = error.localizedDescription
+        } catch {
+            codexLastError = error.localizedDescription
+        }
     }
 }

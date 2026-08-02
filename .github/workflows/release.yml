@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version slug for artifact names (e.g. 1.0.0). Ignored for tag builds."
+        required: false
+        default: "manual"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Resolve version
+        id: version
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            echo "slug=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "slug=${{ inputs.version || 'manual' }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build ZIP and DMG
+        env:
+          VERSION: ${{ steps.version.outputs.slug }}
+        run: |
+          chmod +x scripts/build-release.sh
+          ./scripts/build-release.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: usagress-${{ steps.version.outputs.slug }}
+          path: |
+            dist/*.zip
+            dist/*.dmg
+
+      - name: Create GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/*.dmg
+          generate_release_notes: true
+          body: |
+            ## Download
+            - **DMG** (recommended): open the disk image, drag `Usagress` into Applications
+            - **ZIP**: unzip, then move `Usagress.app` into Applications
+
+            ## First open (unsigned build)
+            This release is **not notarized** (no Apple Developer ID yet).
+            If macOS says the app cannot be opened:
+            1. Right-click `Usagress.app` → **Open**
+            2. Click **Open** again in the dialog
+
+            Or: System Settings → Privacy & Security → allow the blocked app.
+
+            ## Before it shows usage
+            Sign in to **Claude Code** and/or **Codex CLI**, or paste tokens in Usagress → Settings.

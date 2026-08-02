@@ -29,7 +29,7 @@ enum ClaudeCredentialProvider {
     static func saveManualToken(_ token: String) throws {
         let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            throw UsagressError.invalidCredential
+            throw UsagressError.invalidCredential(provider: "Claude")
         }
         try KeychainStore.savePassword(
             trimmed,

@@ -16,7 +16,7 @@ struct UsageWindow: Identifiable, Equatable, Sendable {
     }
 }
 
-struct ClaudeUsageSnapshot: Equatable, Sendable {
+struct ProviderUsageSnapshot: Equatable, Sendable {
     let session: UsageWindow?
     let weekly: UsageWindow?
     let fetchedAt: Date
@@ -26,35 +26,39 @@ struct ClaudeUsageSnapshot: Equatable, Sendable {
         [session, weekly].compactMap { $0 }
     }
 
-    /// Window shown in the closed menu-bar item (highest usage first).
+    /// Window shown in the closed menu-bar item (session/hourly first, then weekly).
     var primaryWindow: UsageWindow? {
-        windows.max(by: { $0.percentUsed < $1.percentUsed })
+        session ?? weekly
     }
 }
+
+typealias ClaudeUsageSnapshot = ProviderUsageSnapshot
+typealias CodexUsageSnapshot = ProviderUsageSnapshot
 
 enum CredentialSource: String, Equatable, Sendable {
     case manual
     case credentialsFile
     case claudeCodeKeychain
+    case codexAuthFile
 }
 
 enum UsagressError: LocalizedError, Equatable {
-    case missingCredential
-    case invalidCredential
-    case httpStatus(Int)
-    case decodingFailed
+    case missingCredential(provider: String)
+    case invalidCredential(provider: String)
+    case httpStatus(provider: String, code: Int)
+    case decodingFailed(provider: String)
     case network(String)
 
     var errorDescription: String? {
         switch self {
-        case .missingCredential:
-            return "No Claude credential found. Sign in with Claude Code or paste a token in Settings."
-        case .invalidCredential:
-            return "Claude credential is invalid or expired."
-        case .httpStatus(let code):
-            return "Claude usage request failed (HTTP \(code))."
-        case .decodingFailed:
-            return "Could not parse Claude usage response."
+        case .missingCredential(let provider):
+            return "No \(provider) credential found. Sign in with \(provider) or paste a token in Settings."
+        case .invalidCredential(let provider):
+            return "\(provider) credential is invalid or expired."
+        case .httpStatus(let provider, let code):
+            return "\(provider) usage request failed (HTTP \(code))."
+        case .decodingFailed(let provider):
+            return "Could not parse \(provider) usage response."
         case .network(let message):
             return message
         }

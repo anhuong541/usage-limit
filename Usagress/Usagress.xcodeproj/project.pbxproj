@@ -20,6 +20,9 @@
 		A1000000000000000000000B /* MenuPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* MenuPanelView.swift */; };
 		A1000000000000000000000C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* Assets.xcassets */; };
 		A1000000000000000000000F /* MenuBarIconRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* MenuBarIconRenderer.swift */; };
+		A10000000000000000000010 /* CodexCredentialProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* CodexCredentialProvider.swift */; };
+		A10000000000000000000011 /* CodexUsageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* CodexUsageService.swift */; };
+		A10000000000000000000012 /* UsageProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* UsageProvider.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -35,6 +38,9 @@
 		A2000000000000000000000A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A2000000000000000000000B /* MenuPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuPanelView.swift; sourceTree = "<group>"; };
 		A2000000000000000000000F /* MenuBarIconRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarIconRenderer.swift; sourceTree = "<group>"; };
+		A20000000000000000000010 /* CodexCredentialProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexCredentialProvider.swift; sourceTree = "<group>"; };
+		A20000000000000000000011 /* CodexUsageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexUsageService.swift; sourceTree = "<group>"; };
+		A20000000000000000000012 /* UsageProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageProvider.swift; sourceTree = "<group>"; };
 		A2000000000000000000000C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A2000000000000000000000D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A2000000000000000000000E /* Usagress.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Usagress.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -93,6 +99,7 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000003 /* UsageWindow.swift */,
+				A20000000000000000000012 /* UsageProvider.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -103,6 +110,8 @@
 				A20000000000000000000004 /* KeychainStore.swift */,
 				A20000000000000000000005 /* ClaudeCredentialProvider.swift */,
 				A20000000000000000000006 /* ClaudeUsageService.swift */,
+				A20000000000000000000010 /* CodexCredentialProvider.swift */,
+				A20000000000000000000011 /* CodexUsageService.swift */,
 				A20000000000000000000007 /* UsageStore.swift */,
 			);
 			path = Services;
@@ -192,9 +201,12 @@
 				A10000000000000000000001 /* UsagressApp.swift in Sources */,
 				A10000000000000000000002 /* AppConstants.swift in Sources */,
 				A10000000000000000000003 /* UsageWindow.swift in Sources */,
+				A10000000000000000000012 /* UsageProvider.swift in Sources */,
 				A10000000000000000000004 /* KeychainStore.swift in Sources */,
 				A10000000000000000000005 /* ClaudeCredentialProvider.swift in Sources */,
 				A10000000000000000000006 /* ClaudeUsageService.swift in Sources */,
+				A10000000000000000000010 /* CodexCredentialProvider.swift in Sources */,
+				A10000000000000000000011 /* CodexUsageService.swift in Sources */,
 				A10000000000000000000007 /* UsageStore.swift in Sources */,
 				A10000000000000000000008 /* ProgressBarView.swift in Sources */,
 				A1000000000000000000000F /* MenuBarIconRenderer.swift in Sources */,

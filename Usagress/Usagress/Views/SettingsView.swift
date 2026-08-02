@@ -3,14 +3,34 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var store: UsageStore
     @State private var tokenDraft = ""
+    @State private var codexTokenDraft = ""
+    @State private var codexAccountIdDraft = ""
     @State private var statusMessage: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Claude credential")
-                .font(.system(size: 13, weight: .semibold))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                credentialCard(provider: .claude) {
+                    claudeFields
+                }
 
-            Text("Usagress auto-reads Claude Code Keychain or ~/.claude/.credentials.json. You can also paste an OAuth / setup token.")
+                credentialCard(provider: .codex) {
+                    codexFields
+                }
+
+                if let statusMessage {
+                    Text(statusMessage)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .frame(maxHeight: 360)
+    }
+
+    private var claudeFields: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Auto-reads Claude Code Keychain or ~/.claude/.credentials.json.")
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -20,37 +40,98 @@ struct SettingsView: View {
 
             HStack {
                 Button("Save token") {
-                    saveToken()
+                    saveClaudeToken()
                 }
                 .disabled(tokenDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
-                Button("Clear saved token") {
+                Button("Clear") {
                     store.clearManualToken()
                     tokenDraft = ""
-                    statusMessage = "Saved token cleared. Auto-detect will be used."
+                    statusMessage = "Claude saved token cleared."
                     Task { await store.refresh() }
                 }
                 .disabled(!ClaudeCredentialProvider.hasManualToken())
             }
 
-            Toggle("Prefer saved token over auto-detect", isOn: $store.preferManualToken)
+            Toggle("Prefer saved Claude token", isOn: $store.preferManualToken)
                 .onChange(of: store.preferManualToken) { _, _ in
                     Task { await store.refresh() }
                 }
-
-            if let statusMessage {
-                Text(statusMessage)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-            }
         }
     }
 
-    private func saveToken() {
+    private var codexFields: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Auto-reads ~/.codex/auth.json from Codex CLI login.")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            SecureField("Paste Codex access token", text: $codexTokenDraft)
+                .textFieldStyle(.roundedBorder)
+
+            TextField("Account id (optional)", text: $codexAccountIdDraft)
+                .textFieldStyle(.roundedBorder)
+
+            HStack {
+                Button("Save token") {
+                    saveCodexToken()
+                }
+                .disabled(codexTokenDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                Button("Clear") {
+                    store.clearCodexManualToken()
+                    codexTokenDraft = ""
+                    codexAccountIdDraft = ""
+                    statusMessage = "Codex saved token cleared."
+                    Task { await store.refresh() }
+                }
+                .disabled(!CodexCredentialProvider.hasManualToken())
+            }
+
+            Toggle("Prefer saved Codex token", isOn: $store.preferCodexManualToken)
+                .onChange(of: store.preferCodexManualToken) { _, _ in
+                    Task { await store.refresh() }
+                }
+        }
+    }
+
+    private func credentialCard<Content: View>(
+        provider: UsageProvider,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                    .fill(provider.accent)
+                    .frame(width: AppConstants.Panel.accentBarWidth, height: 14)
+
+                Text("\(provider.title) credential")
+                    .font(.system(size: 13, weight: .semibold))
+            }
+
+            content()
+        }
+        .padding(10)
+        .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: AppConstants.Panel.cornerRadius, style: .continuous))
+    }
+
+    private func saveClaudeToken() {
         do {
             try store.saveManualToken(tokenDraft)
             tokenDraft = ""
-            statusMessage = "Token saved to Keychain."
+            statusMessage = "Claude token saved to Keychain."
+            Task { await store.refresh() }
+        } catch {
+            statusMessage = error.localizedDescription
+        }
+    }
+
+    private func saveCodexToken() {
+        do {
+            try store.saveCodexManualToken(codexTokenDraft, accountId: codexAccountIdDraft)
+            codexTokenDraft = ""
+            statusMessage = "Codex token saved to Keychain."
             Task { await store.refresh() }
         } catch {
             statusMessage = error.localizedDescription
