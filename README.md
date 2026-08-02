@@ -9,6 +9,8 @@ When a GitHub Release exists, download from the [Releases](../../releases) page:
 - **`Usagress-*.dmg`** (recommended) — open, drag `Usagress` into Applications
 - **`Usagress-*.zip`** — unzip, move `Usagress.app` into Applications
 
+Release builds are **universal** (`arm64` + `x86_64`) so they run on Apple Silicon and Intel Macs.
+
 ### First open on macOS (important)
 
 Current builds are **ad-hoc signed** and **not notarized** (no Apple Developer ID yet).
