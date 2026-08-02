@@ -1,5 +1,7 @@
 # Usagress
 
+[Tiếng Việt](./README.vi.md)
+
 macOS menu bar app that tracks **Claude** and **Codex** usage limits (session + weekly).
 
 ## Download (prebuilt)
@@ -53,28 +55,7 @@ open /Applications/Usagress.app
 
 - Files built on your Mac usually are **not** quarantined the same way
 - Files downloaded from GitHub **are** quarantined → Gatekeeper warning appears
-- Until the app is **Developer ID signed + notarized**, every download user needs a first-open step like above
-
----
-
-## Hướng dẫn mở lần đầu (tiếng Việt)
-
-Usagress **chưa được Apple notarize**. Khi tải từ GitHub, macOS thường hiện:
-
-> Apple could not verify “Usagress.app” is free of malware…
-
-Cách xử lý (chỉ cần làm **một lần**):
-
-1. Vào **Applications** → **chuột phải** vào Usagress → **Open** → bấm **Open** lần nữa  
-2. Hoặc: thử mở app → **Cài đặt hệ thống → Quyền riêng tư & Bảo mật** → **Mở anyway / Open Anyway**  
-3. Hoặc chạy Terminal:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/Usagress.app
-open /Applications/Usagress.app
-```
-
-Lưu ý: tải file **`.dmg` / `.zip`**, không tải **Source code**. Máy Intel cần bản **universal** (không dùng bản chỉ `arm64`).
+- Until the app is **Developer ID signed + notarized**, every download user needs a first-open step like above.
 
 ---
 
