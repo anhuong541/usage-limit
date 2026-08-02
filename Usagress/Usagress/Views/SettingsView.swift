@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct SettingsView: View {
     @Bindable var store: UsageStore
     @State private var tokenDraft = ""

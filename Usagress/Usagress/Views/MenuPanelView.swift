@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 
+@MainActor
 struct MenuPanelView: View {
     @Bindable var store: UsageStore
     @State private var showSettings = false
@@ -33,7 +34,8 @@ struct MenuPanelView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        let isLoading = store.isLoading
+        return HStack(spacing: 8) {
             if showSettings {
                 Button {
                     showSettings = false
@@ -54,7 +56,7 @@ struct MenuPanelView: View {
 
                 Spacer(minLength: 8)
 
-                if store.isLoading {
+                if isLoading {
                     ProgressView()
                         .controlSize(.mini)
                 }
@@ -66,7 +68,7 @@ struct MenuPanelView: View {
                         .font(.system(size: 12, weight: .semibold))
                 }
                 .buttonStyle(.plain)
-                .disabled(store.isLoading)
+                .disabled(isLoading)
                 .help("Refresh usage")
             }
         }
@@ -78,13 +80,15 @@ struct MenuPanelView: View {
             providerBlock(
                 provider: .claude,
                 snapshot: store.snapshot,
-                error: store.lastError
+                error: store.lastError,
+                isLoading: store.isLoading
             )
 
             providerBlock(
                 provider: .codex,
                 snapshot: store.codexSnapshot,
-                error: store.codexLastError
+                error: store.codexLastError,
+                isLoading: store.isLoading
             )
         }
     }
@@ -116,7 +120,8 @@ struct MenuPanelView: View {
     private func providerBlock(
         provider: UsageProvider,
         snapshot: ProviderUsageSnapshot?,
-        error: String?
+        error: String?,
+        isLoading: Bool
     ) -> some View {
         let peak = snapshot?.windows.map(\.percentUsed).max() ?? 0
         let severity = snapshot?.windows.isEmpty == false ? UsageSeverity(percentUsed: peak) : nil
@@ -153,7 +158,7 @@ struct MenuPanelView: View {
                         .font(.system(size: 10))
                         .foregroundStyle(.tertiary)
                 } else {
-                    emptyOrErrorState(provider: provider, error: error)
+                    emptyOrErrorState(provider: provider, error: error, isLoading: isLoading)
                 }
             }
         }
@@ -162,7 +167,7 @@ struct MenuPanelView: View {
     }
 
     @ViewBuilder
-    private func emptyOrErrorState(provider: UsageProvider, error: String?) -> some View {
+    private func emptyOrErrorState(provider: UsageProvider, error: String?, isLoading: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(shortStatus(for: error))
                 .font(.system(size: 12))
@@ -181,7 +186,7 @@ struct MenuPanelView: View {
                 }
                 .buttonStyle(.link)
                 .font(.system(size: 11, weight: .medium))
-                .disabled(store.isLoading)
+                .disabled(isLoading)
             }
         }
         .accessibilityLabel("\(provider.title) unavailable")
