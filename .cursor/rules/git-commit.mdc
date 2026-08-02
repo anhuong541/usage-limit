@@ -1,0 +1,14 @@
+---
+description: Git commit identity, no co-author, ask branch first
+alwaysApply: true
+---
+
+# Git commits (bắt buộc)
+
+- Trước khi commit/push: luôn hỏi tên nhánh sẽ dùng, chờ xác nhận, rồi mới checkout/tạo nhánh và commit.
+- Mọi commit phải dưới author: `anhuong541 <nguyenxuananhuong541@gmail.com>`
+  (dùng `git -c user.name="anhuong541" -c user.email="nguyenxuananhuong541@gmail.com" commit ...`).
+- Tuyệt đối không thêm `Co-authored-by`, đồng tác giả, `Signed-off-by` giả, hoặc bất kỳ trailer đồng author nào.
+- Nếu hook Cursor tự chèn `Co-authored-by`: commit với `--no-verify`, rồi kiểm tra `git log -1` không còn dòng `Co-authored-by` trước khi push.
+- Không commit dưới tên agent/Cursor; không đặt người dùng làm co-author.
+- Message commit ngắn, rõ; nếu nhiều nội dung thì tách nhiều commit.
