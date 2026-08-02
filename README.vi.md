@@ -139,8 +139,9 @@ Nếu tự nhận thất bại: mở menu Usagress → **Settings** → dán tok
 
 ## Giao diện
 
-- Menu bar (đóng): nhãn `Claude` / `Codex` + thanh tiến trình + `%` (ưu tiên session Claude, không có thì Codex)
+- Menu bar (đóng): nhãn `Claude` / `Codex` + thanh tiến trình + `%` (mặc định ưu tiên session Claude, không có thì Codex)
 - Dropdown: từng khối Claude / Codex với Session / Weekly, badge trạng thái, refresh, settings, quit
+- Settings → **Menu bar display**: chọn Automatic / Claude Session|Weekly / Codex Session|Weekly
 
 ## Giới hạn khi phát hành kiểu này
 

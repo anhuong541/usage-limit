@@ -140,6 +140,7 @@ Paste tokens in **Settings** inside the menu dropdown if auto-detect fails.
 
 - Closed menu bar: provider label (`Claude` / `Codex`) + compact progress + `%` (Claude session first, else Codex)
 - Open dropdown: Claude and Codex sections with Session / Weekly rows, status badges, refresh, settings, quit
+- Settings → **Menu bar display**: choose Automatic / Claude Session|Weekly / Codex Session|Weekly
 
 ## Limits of this distribution
 
