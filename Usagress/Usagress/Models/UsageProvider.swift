@@ -78,3 +78,34 @@ struct MenuBarPresentation: Equatable, Sendable {
     let provider: UsageProvider
     let window: UsageWindow
 }
+
+enum MenuBarPreference: String, CaseIterable, Identifiable, Sendable {
+    case automatic
+    case claudeSession
+    case claudeWeekly
+    case codexSession
+    case codexWeekly
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .automatic: return "Automatic"
+        case .claudeSession: return "Claude – Session"
+        case .claudeWeekly: return "Claude – Weekly"
+        case .codexSession: return "Codex – Session"
+        case .codexWeekly: return "Codex – Weekly"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .automatic:
+            return "Claude session first, then Codex, then weekly fallbacks."
+        case .claudeSession, .codexSession:
+            return "Prefer the 5-hour / session window."
+        case .claudeWeekly, .codexWeekly:
+            return "Prefer the weekly window."
+        }
+    }
+}

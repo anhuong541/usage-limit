@@ -51,7 +51,6 @@ enum AppConstants {
     enum StorageKeys {
         static let preferManualToken = "preferManualToken"
         static let preferCodexManualToken = "preferCodexManualToken"
-        static let showWeeklyInMenuBar = "showWeeklyInMenuBar"
-        static let menuBarWindowKey = "menuBarPrimaryWindow"
+        static let menuBarPreference = "menuBarPreference"
     }
 }

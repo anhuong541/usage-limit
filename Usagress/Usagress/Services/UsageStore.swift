@@ -15,16 +15,30 @@ final class UsageStore {
     var preferCodexManualToken: Bool {
         didSet { UserDefaults.standard.set(preferCodexManualToken, forKey: AppConstants.StorageKeys.preferCodexManualToken) }
     }
+    var menuBarPreference: MenuBarPreference {
+        didSet {
+            UserDefaults.standard.set(menuBarPreference.rawValue, forKey: AppConstants.StorageKeys.menuBarPreference)
+        }
+    }
 
-    /// Compact menu-bar: Claude session first, then Codex, then weekly fallbacks.
+    /// Compact menu-bar item based on user preference, with safe fallbacks.
     var menuBarPresentation: MenuBarPresentation? {
-        if let window = snapshot?.primaryWindow {
-            return MenuBarPresentation(provider: .claude, window: window)
+        if let preferred = presentation(for: menuBarPreference) {
+            return preferred
         }
-        if let window = codexSnapshot?.primaryWindow {
-            return MenuBarPresentation(provider: .codex, window: window)
+
+        switch menuBarPreference {
+        case .automatic:
+            return nil
+        case .claudeSession:
+            return presentation(for: .claudeWeekly) ?? automaticPresentation()
+        case .claudeWeekly:
+            return presentation(for: .claudeSession) ?? automaticPresentation()
+        case .codexSession:
+            return presentation(for: .codexWeekly) ?? automaticPresentation()
+        case .codexWeekly:
+            return presentation(for: .codexSession) ?? automaticPresentation()
         }
-        return nil
     }
 
     var menuBarWindow: UsageWindow? {
@@ -36,6 +50,12 @@ final class UsageStore {
     init() {
         preferManualToken = UserDefaults.standard.bool(forKey: AppConstants.StorageKeys.preferManualToken)
         preferCodexManualToken = UserDefaults.standard.bool(forKey: AppConstants.StorageKeys.preferCodexManualToken)
+        if let raw = UserDefaults.standard.string(forKey: AppConstants.StorageKeys.menuBarPreference),
+           let saved = MenuBarPreference(rawValue: raw) {
+            menuBarPreference = saved
+        } else {
+            menuBarPreference = .automatic
+        }
         start()
     }
 
@@ -117,5 +137,34 @@ final class UsageStore {
         } catch {
             codexLastError = error.localizedDescription
         }
+    }
+
+    private func presentation(for preference: MenuBarPreference) -> MenuBarPresentation? {
+        switch preference {
+        case .automatic:
+            return automaticPresentation()
+        case .claudeSession:
+            guard let window = snapshot?.session else { return nil }
+            return MenuBarPresentation(provider: .claude, window: window)
+        case .claudeWeekly:
+            guard let window = snapshot?.weekly else { return nil }
+            return MenuBarPresentation(provider: .claude, window: window)
+        case .codexSession:
+            guard let window = codexSnapshot?.session else { return nil }
+            return MenuBarPresentation(provider: .codex, window: window)
+        case .codexWeekly:
+            guard let window = codexSnapshot?.weekly else { return nil }
+            return MenuBarPresentation(provider: .codex, window: window)
+        }
+    }
+
+    private func automaticPresentation() -> MenuBarPresentation? {
+        if let window = snapshot?.primaryWindow {
+            return MenuBarPresentation(provider: .claude, window: window)
+        }
+        if let window = codexSnapshot?.primaryWindow {
+            return MenuBarPresentation(provider: .codex, window: window)
+        }
+        return nil
     }
 }

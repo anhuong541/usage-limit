@@ -19,7 +19,7 @@ fi
 VERSION_SLUG="${raw_version#v}"
 VERSION_SLUG="${VERSION_SLUG//\//-}"
 
-echo "==> Building Usagress ${VERSION_SLUG} (${CONFIGURATION})"
+echo "==> Building Usagress ${VERSION_SLUG} (${CONFIGURATION}, universal)"
 rm -rf "$DERIVED" "$DIST"
 mkdir -p "$DIST"
 
@@ -28,7 +28,9 @@ xcodebuild \
   -scheme "$SCHEME" \
   -configuration "$CONFIGURATION" \
   -derivedDataPath "$DERIVED" \
-  -destination "platform=macOS" \
+  -destination "generic/platform=macOS" \
+  ARCHS="arm64 x86_64" \
+  ONLY_ACTIVE_ARCH=NO \
   CODE_SIGN_IDENTITY="-" \
   CODE_SIGNING_REQUIRED=NO \
   build
@@ -39,6 +41,19 @@ if [[ ! -d "$APP" ]]; then
   exit 1
 fi
 
+BIN="$APP/Contents/MacOS/Usagress"
+if [[ ! -f "$BIN" ]]; then
+  echo "error: executable not found at $BIN" >&2
+  exit 1
+fi
+
+echo "==> Binary architectures:"
+lipo -info "$BIN"
+if ! lipo -info "$BIN" | grep -q "arm64" || ! lipo -info "$BIN" | grep -q "x86_64"; then
+  echo "error: expected a universal binary (arm64 + x86_64)" >&2
+  lipo -info "$BIN" >&2
+  exit 1
+fi
 cp -R "$APP" "$DIST/Usagress.app"
 
 ZIP_PATH="$DIST/Usagress-${VERSION_SLUG}.zip"

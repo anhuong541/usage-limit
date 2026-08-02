@@ -11,6 +11,8 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                menuBarPreferenceCard
+
                 credentialCard(provider: .claude) {
                     claudeFields
                 }
@@ -26,7 +28,33 @@ struct SettingsView: View {
                 }
             }
         }
-        .frame(maxHeight: 360)
+        .frame(maxHeight: 420)
+    }
+
+    private var menuBarPreferenceCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Menu bar display")
+                .font(.system(size: 13, weight: .semibold))
+
+            Text(store.menuBarPreference.subtitle)
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Picker("Priority", selection: $store.menuBarPreference) {
+                ForEach(MenuBarPreference.allCases) { preference in
+                    Text(preference.title).tag(preference)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+
+            Text("If the chosen window has no data, Usagress falls back automatically.")
+                .font(.system(size: 10))
+                .foregroundStyle(.tertiary)
+        }
+        .padding(10)
+        .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: AppConstants.Panel.cornerRadius, style: .continuous))
     }
 
     private var claudeFields: some View {

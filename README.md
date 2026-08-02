@@ -1,35 +1,70 @@
 # Usagress
 
+[Tiếng Việt](./README.vi.md)
+
 macOS menu bar app that tracks **Claude** and **Codex** usage limits (session + weekly).
 
 ## Download (prebuilt)
 
-When a GitHub Release exists, download from the [Releases](../../releases) page:
+Get the app from [Releases](../../releases) — download the **DMG or ZIP**, not “Source code”.
 
-- **`Usagress-*.dmg`** (recommended) — open, drag `Usagress` into Applications
-- **`Usagress-*.zip`** — unzip, move `Usagress.app` into Applications
+- **`Usagress-*.dmg`** (recommended) — open the disk image, drag `Usagress` into **Applications**
+- **`Usagress-*.zip`** — unzip, move `Usagress.app` into **Applications**
 
-### First open on macOS (important)
+Prefer the larger **universal** build (`arm64` + `x86_64`, often ~500KB+ DMG). Smaller arm64-only builds will not open on Intel Macs.
 
-Current builds are **ad-hoc signed** and **not notarized** (no Apple Developer ID yet).
+The app has **no Dock icon**. After it launches, look in the **menu bar** for `Claude` / `Codex` + progress + `%`.
 
-If macOS says the app can’t be opened / unidentified developer:
+---
 
-1. **Right-click** `Usagress.app` → **Open**
-2. Click **Open** again in the dialog
+## First open on macOS (required for downloads)
 
-Or: **System Settings → Privacy & Security** → allow the blocked app.
+Usagress is **not notarized** by Apple yet (no Apple Developer ID signing).  
+macOS therefore blocks apps **downloaded from the internet** the first time. This is normal Gatekeeper behavior, not a broken build.
 
-People who only double-click may get stuck here until they use Right-click → Open once.
+You will often see:
 
-### Before usage appears
+> Apple could not verify “Usagress.app” is free of malware…
+
+**Double-click alone is often not enough.** Use one of the methods below once; after that, opening the app is normal.
+
+### Method 1 — Right-click → Open
+
+1. Open **Finder → Applications**
+2. **Control-click** (or right-click) **Usagress**
+3. Choose **Open**
+4. In the dialog, click **Open** again
+
+### Method 2 — System Settings (common on macOS Sonoma / Sequoia)
+
+1. Try to open Usagress once, then dismiss the warning
+2. Open **System Settings → Privacy & Security**
+3. Scroll to the **Security** section
+4. Find a message that Usagress was blocked → click **Open Anyway**
+5. Confirm **Open Anyway** (enter your Mac password if asked)
+6. Open Usagress again
+
+### Method 3 — Terminal (if 1 and 2 still fail)
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Usagress.app
+open /Applications/Usagress.app
+```
+
+### Why local `dist/` can work but GitHub download does not
+
+- Files built on your Mac usually are **not** quarantined the same way
+- Files downloaded from GitHub **are** quarantined → Gatekeeper warning appears
+- Until the app is **Developer ID signed + notarized**, every download user needs a first-open step like above.
+
+---
+
+## Before usage appears
 
 Usagress does not log you in by itself. You need at least one of:
 
-- **Claude Code** signed in (or a pasted Claude OAuth / setup token in Settings)
-- **Codex CLI** signed in via `codex login` (reads `~/.codex/auth.json`), or a pasted Codex token in Settings
-
-The app has no Dock icon. Look for the compact progress item in the **menu bar**.
+- **Claude Code** signed in (or paste a Claude OAuth / setup token in **Settings**)
+- **Codex CLI** signed in via `codex login` (`~/.codex/auth.json`), or paste a Codex token in **Settings**
 
 ## Requirements
 
@@ -49,6 +84,8 @@ Outputs land in `dist/`:
 - `Usagress-<version>.zip`
 - `Usagress-<version>.dmg`
 
+Always ship a **universal** binary (`arm64` + `x86_64`). The release script enforces this.
+
 Optional version override:
 
 ```bash
@@ -58,16 +95,17 @@ VERSION=1.0.0 ./scripts/build-release.sh
 ## Publish on GitHub
 
 1. Commit and push your changes
-2. Create and push a version tag:
+2. Build locally with `./scripts/build-release.sh` and attach the **universal** DMG/ZIP from `dist/`  
+   (or use a tag + Actions **after** confirming CI also produces universal binaries)
+3. On the Release page, attach binaries and paste the **First open** instructions above
+4. Do **not** leave older arm64-only DMGs on the same release — users will download the wrong file
+
+Create a tag (optional, for Actions):
 
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
 ```
-
-3. GitHub Actions (`.github/workflows/release.yml`) builds on `macos-14` and attaches ZIP + DMG to the Release
-
-You can also run the workflow manually (**Actions → Release → Run workflow**) to produce artifacts without creating a tag (no GitHub Release page in that case).
 
 ## Build & run from Xcode
 
@@ -102,9 +140,10 @@ Paste tokens in **Settings** inside the menu dropdown if auto-detect fails.
 
 - Closed menu bar: provider label (`Claude` / `Codex`) + compact progress + `%` (Claude session first, else Codex)
 - Open dropdown: Claude and Codex sections with Session / Weekly rows, status badges, refresh, settings, quit
+- Settings → **Menu bar display**: choose Automatic / Claude Session|Weekly / Codex Session|Weekly
 
 ## Limits of this distribution
 
 - Not an App Store build
-- Not Developer ID signed / notarized yet — Gatekeeper friction is expected
+- Not Developer ID signed / notarized — **every internet download needs a first-open Gatekeeper step**
 - Claude / Codex usage endpoints can change; Codex uses an unofficial ChatGPT usage API
